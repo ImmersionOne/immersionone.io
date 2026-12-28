@@ -50,7 +50,7 @@ body:has(.moving)::before{content:"";position:fixed;z-index:1;top:0;left:calc(va
 .lead{text-wrap:balance}.facts{list-style:none;margin:40px 0 0;padding:0}.facts li{border-top:1px solid var(--line);padding:18px 0;font-weight:300;font-size:19px;line-height:1.45;text-wrap:pretty}
 .facts a{display:inline-block;margin:-10px 0;padding:10px 0;text-underline-offset:.3em;text-decoration-thickness:1px}
 /* small print on every page */
-body{min-height:100svh;display:flex;flex-direction:column}.small{margin-top:auto;padding:28px var(--gut);font-size:14px;color:var(--dim)}
+body{min-height:100svh;display:flex;flex-direction:column}.small{margin-top:auto;padding:28px var(--gut);font-size:14px;line-height:1.7;color:var(--dim)}
 /* resume lock */
 .vault{--tone:#ababab;position:relative;border:1px solid #333;background:rgba(10,10,10,.86);padding:20px;max-width:400px}.vault[data-state=denied]{--tone:#e06a5f}.vault[data-state=open]{--tone:#86c79a}
 .vault::before,.vault::after{content:"";position:absolute;inset:-1px;pointer-events:none;background:linear-gradient(var(--tone),var(--tone)) 0 0/18px 1px,linear-gradient(var(--tone),var(--tone)) 0 0/1px 18px;background-repeat:no-repeat;transition:background .3s}.vault::after{transform:rotate(180deg)}
