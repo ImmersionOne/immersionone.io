@@ -73,12 +73,5 @@ body{min-height:100svh;display:flex;flex-direction:column}.small{margin-top:auto
 .page>h1.term{font-family:Plex Light,var(--mono);font-weight:300;letter-spacing:-.05em}
 /* the lock sits in the middle of the page */
 @media(min-width:601px){.page[data-v=resume]{width:400px;max-width:none;padding-inline:0;margin-inline:auto}}
-/* fingerprint in the O of ImmersionOne: sizes are in em, so it follows the letter */
-.home h1,.fly{white-space:nowrap}.front h1{position:relative}
-.fp{position:absolute;left:4.576em;top:.231em;width:.42em;height:.5586em;overflow:visible;fill:none;stroke:var(--dim);stroke-width:1.7;stroke-linecap:round;transition:stroke .35s;animation:print 1.1s ease-out backwards}@keyframes print{from{opacity:0}}
-.fp ellipse{fill:transparent;stroke:none;pointer-events:all}.fp .in{fill:var(--bg)}.fp .coarse,.lock .fp{display:none}
-@media(hover:hover) and (pointer:fine){.fp:hover{stroke:var(--accent)}}
-@media(max-width:600px){.fp{stroke-width:4;top:.236em}.fp .fine{display:none}.fp .coarse{display:block}}
-@media(prefers-reduced-motion:reduce){.fp{animation:none}}
 /* first moment of a page, see first.js */
 html{overflow-x:clip}.wait main,.wait .top,.wait .small{visibility:hidden}
