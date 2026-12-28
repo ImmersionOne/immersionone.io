@@ -71,5 +71,7 @@ body{min-height:100svh;display:flex;flex-direction:column}.small{margin-top:auto
 .vault[data-state=open]~.ask{display:none}@media(max-width:600px){.page{padding-top:36px}}
 
 .page>h1.term{font-family:Plex Light,var(--mono);font-weight:300;letter-spacing:-.05em}
+/* the lock sits in the middle of the page */
+@media(min-width:601px){.page[data-v=resume]{width:400px;max-width:none;padding-inline:0;margin-inline:auto}}
 /* first moment of a page, see first.js */
 html{overflow-x:clip}.wait main,.wait .top,.wait .small{visibility:hidden}

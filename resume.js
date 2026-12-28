@@ -34,12 +34,12 @@
   form.addEventListener('submit', async e => {
     e.preventDefault();
     if (!input.value || state === 'checking') { input.focus(); return; }
-    if (!globalThis.crypto?.subtle) { say.textContent = 'This lock needs the secure https address.'; return; }
     clear(); set('checking', 'Checking');
     const [link] = await Promise.all([unlock(input.value).catch(() => null), new Promise(r => setTimeout(r, still.matches ? 0 : 1100))]);
     if (page.hidden) return lock();
     if (!link || !/^https:\/\/([a-z]+\.)?proton\.me\//.test(link)) {
-      set('denied', 'Access denied'); write('ACCESS DENIED'); input.select();
+      // Browsers only allow decryption over https. Say so when there is a real link behind the lock.
+      set('denied', box.data && !globalThis.crypto?.subtle ? 'Access denied. This only opens over https.' : 'Access denied'); write('ACCESS DENIED'); input.select();
       if (!still.matches) vault.animate({ transform: ['none', 'translateX(-9px)', 'translateX(8px)', 'translateX(-5px)', 'translateX(3px)', 'none'] }, 380);
       return;
     }
