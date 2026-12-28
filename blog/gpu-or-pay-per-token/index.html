@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0f0f0f">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'; font-src 'self'; script-src 'self'; base-uri 'none'; form-action 'none'"><meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Rent a GPU or pay per token? Choosing a model for my AI security lab</title><meta name="description" content="What each option costs, and why an autonomous agent gets the stricter model."><link rel="canonical" href="https://immersionone.io/blog/gpu-or-pay-per-token/">
+<meta property="og:site_name" content="ImmersionOne"><meta property="og:title" content="Rent a GPU or pay per token? Choosing a model for my AI security lab"><meta property="og:description" content="What each option costs, and why an autonomous agent gets the stricter model."><meta property="og:type" content="article">
+<meta property="og:url" content="https://immersionone.io/blog/gpu-or-pay-per-token/"><meta property="og:image" content="https://immersionone.io/images/05-cover-model-choice.png"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.svg"><link rel="alternate" type="application/rss+xml" title="ImmersionOne" href="/feed.xml"><link rel="stylesheet" href="/style.css"><script src="/first.js"></script></head>
+<body><svg class="rays" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path d="M720 230L720 -1570M720 230L720 2330M720 230L-1440 1484M720 230L2880 1490M720 230L1926 -460"/></svg><header class="top"><a class="me" href="/">ImmersionOne</a><nav class="links" aria-label="Main"><a href="/blog/">Read the blog</a><a href="/whoami/">Who am I</a><a href="/resume/">Resume</a><a href="/sayhi/">Say hi</a></nav></header><main class="post" data-v="gpu-or-pay-per-token"><a class="back" href="/blog/">[ Back to all posts ]</a><h1>Rent a GPU or pay per token? Choosing a model for my AI security lab</h1><p class="date">December 2026. Part 5 of the AI security lab series.</p><div class="prose"><p>I chose a hosted model that charges per token over renting a GPU. For one person using it now and then, the rented GPU costs far more, because you pay for every hour whether you use it or not.</p>
+<p>Renting a GPU is like leasing a bus for one passenger. Paying per token is like buying a ticket.</p>
+<h2>Two questions people mix up</h2>
+<ol>
+<li><strong>Which model?</strong> A standard one, or one with its refusals removed.</li>
+<li><strong>Where does it run?</strong> Your own server, a rented GPU, or a hosted service.</li>
+</ol>
+<p>Answer them separately and the choice gets much easier.</p>
+<h2>Where to run it</h2>
+<p>My server has 2 CPU cores, 7.8 GB of memory and no GPU. The model I wanted, DeepSeek V4.1 Flash, is enormous: the smallest modified build I found was about 107 GB.</p>
+<div class="scroll"><table class="stack">
+<thead>
+<tr>
+<th>Option</th>
+<th>Rough cost</th>
+<th>Best for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-l="Option">My own server</td>
+<td data-l="Rough cost">No extra cost</td>
+<td data-l="Best for">Tiny models, slow replies</td>
+</tr>
+<tr>
+<td data-l="Option">Venice, hosted DeepSeek V4.1 Flash</td>
+<td data-l="Rough cost">$0.15 to $0.17 per million tokens in, $0.60 to $0.66 out</td>
+<td data-l="Best for">Occasional use by one person</td>
+</tr>
+<tr>
+<td data-l="Option">RunPod, DeepSeek on four 96 GB GPUs</td>
+<td data-l="Rough cost">About $11 an hour (my estimate for a compressed copy)</td>
+<td data-l="Best for">Heavy, constant use</td>
+</tr>
+<tr>
+<td data-l="Option">RunPod, one 24 GB GPU</td>
+<td data-l="Rough cost">About $0.27 to $0.89 an hour</td>
+<td data-l="Best for">A mid-size model you fully control</td>
+</tr>
+</tbody>
+</table></div>
+<p>Prices are from <a href="https://docs.venice.ai/models/text">Venice</a> and <a href="https://www.runpod.io/product/cloud-gpus">RunPod</a>, checked December 23 and 24, 2026. A token is roughly three quarters of a word.</p>
+<h2>Standard or uncensored</h2>
+<p>An <strong>abliterated</strong> model has had its refusal behavior removed by editing its weights. For authorized security work, that has a use, and it also has a cost.</p>
+<div class="scroll"><table class="stack">
+<thead>
+<tr>
+<th></th>
+<th>Standard model</th>
+<th>Abliterated model</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-l="">Good for</td>
+<td data-l="Standard model">Testing whether attacks get past safety training</td>
+<td data-l="Abliterated model">Testing your own filters and logging when the model won’t refuse</td>
+</tr>
+<tr>
+<td data-l="">Weak for</td>
+<td data-l="Standard model">Legitimate tests it refuses to discuss</td>
+<td data-l="Abliterated model">Jailbreak testing, since little is left to bypass</td>
+</tr>
+<tr>
+<td data-l="">Source</td>
+<td data-l="Standard model">Usually the original maker</td>
+<td data-l="Abliterated model">Often a community upload you have to trust</td>
+</tr>
+</tbody>
+</table></div>
+<p>My rule is about <strong>who acts on the answer</strong>:</p>
+<ul>
+<li><strong>Chat page:</strong> an uncensored model is acceptable, because I read each answer before doing anything with it.</li>
+<li><strong>Autonomous agent:</strong> the standard model. It acts on its own, so the model’s refusals are one extra brake.</li>
+</ul>
+<h2>What you give up with a hosted model</h2>
+<ul>
+<li><strong>Privacy.</strong> Your prompts leave your server. Keep client data, passwords and keys out of them.</li>
+<li><strong>Control.</strong> The provider can change or retire a version. One model name I had written down was retired within a day.</li>
+<li><strong>Predictable limits.</strong> Set a daily spending cap before you connect anything that runs by itself.</li>
+</ul>
+<h2>When renting a GPU makes sense</h2>
+<ul>
+<li>You need one exact build that stays the same for repeatable tests.</li>
+<li>You want full control of the logs.</li>
+<li>A mid-size model is good enough, so one GPU will do.</li>
+</ul>
+<p>If you go that way, never expose Ollama’s port to the internet, and shut the machine down after each session.</p>
+<h2>Decide in one minute</h2>
+<ol>
+<li>Does it fit in your server’s memory? Run it there.</li>
+<li>Will you use it a few hours a week? Pay per token.</li>
+<li>Do you need a fixed build or full control? Rent a GPU, with a timer.</li>
+</ol></div><nav class="more" aria-label="More posts"><a href="/blog/install-artex-privately/"><span class="tag">Previous</span>Installing ARTEX privately, and the two errors that stopped me</a><a href="/blog/ai-security-lab-map/"><span class="tag">Next</span>Mapping my AI security lab on one page</a></nav></main><footer class="small"><span class="ps" aria-hidden="true">$ </span>Opinions are mine, not my employer's.</footer><script src="/motion.js"></script></body></html>

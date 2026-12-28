@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0f0f0f">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'; font-src 'self'; script-src 'self'; base-uri 'none'; form-action 'none'"><meta name="referrer" content="strict-origin-when-cross-origin">
+<title>I rented a GPU for under a dollar an hour to run a model my server couldn’t</title><meta name="description" content="A private path from Open WebUI to a rented GPU, the 403 that stopped me, and the tools I had to turn off."><link rel="canonical" href="https://immersionone.io/blog/run-model-on-rented-gpu/">
+<meta property="og:site_name" content="ImmersionOne"><meta property="og:title" content="I rented a GPU for under a dollar an hour to run a model my server couldn’t"><meta property="og:description" content="A private path from Open WebUI to a rented GPU, the 403 that stopped me, and the tools I had to turn off."><meta property="og:type" content="article">
+<meta property="og:url" content="https://immersionone.io/blog/run-model-on-rented-gpu/"><meta property="og:image" content="https://immersionone.io/images/10-diagram-rented-gpu.png"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.svg"><link rel="alternate" type="application/rss+xml" title="ImmersionOne" href="/feed.xml"><link rel="stylesheet" href="/style.css"><script src="/first.js"></script></head>
+<body><svg class="rays" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path d="M720 230L720 -1570M720 230L720 2330M720 230L-1440 1484M720 230L2880 1490M720 230L1926 -460"/></svg><header class="top"><a class="me" href="/">ImmersionOne</a><nav class="links" aria-label="Main"><a href="/blog/">Read the blog</a><a href="/whoami/">Who am I</a><a href="/resume/">Resume</a><a href="/sayhi/">Say hi</a></nav></header><main class="post" data-v="run-model-on-rented-gpu"><a class="back" href="/blog/">[ Back to all posts ]</a><h1>I rented a GPU for under a dollar an hour to run a model my server couldn’t</h1><p class="date">December 2026. Part 8 of the AI security lab series.</p><div class="prose"><p>In <a href="/blog/check-hugging-face-model/">my last post</a> I scanned a Qwen4 model before running it. Then I hit a simpler problem: it didn’t fit on my server. This is how I ran it on a rented GPU and still chatted with it from my own private Open WebUI page. Claude helped me set it up.</p>
+<figure><img loading="lazy" class="dia" src="/images/10-diagram-rented-gpu.png" width="2600" height="880" alt="laptop to Open WebUI over Tailscale, then through an SSH tunnel to Ollama on a rented GPU Pod, where SSH is the only open port"></figure>
+
+<p><strong>Three terms first</strong></p>
+<ul>
+<li><strong>GPU:</strong> the chip that makes large AI models answer quickly. Most small servers don’t have one.</li>
+<li><strong>Pod:</strong> Runpod’s name for a machine you rent by the hour.</li>
+<li><strong>SSH tunnel:</strong> a private, encrypted pipe between two machines.</li>
+</ul>
+<p>It works like a storage unit across town with a private tunnel to your house. The heavy thing lives there, and nobody else gets a door.</p>
+<h2>Why rent?</h2>
+<p>The model file is 31.4 GB. Its publisher says about 20 GB of that has to sit in memory. My server has 7.8 GB in total.</p>
+<div class="scroll"><table class="stack">
+<thead>
+<tr>
+<th>Option</th>
+<th>Good</th>
+<th>Bad</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-l="Option">Bigger server</td>
+<td data-l="Good">Always on</td>
+<td data-l="Bad">No GPU, and I’d pay for it all month</td>
+</tr>
+<tr>
+<td data-l="Option">My Mac</td>
+<td data-l="Good">No rental cost</td>
+<td data-l="Bad">Uses a lot of my disk space</td>
+</tr>
+<tr>
+<td data-l="Option">Rented GPU</td>
+<td data-l="Good">Fast, and I pay by the hour</td>
+<td data-l="Bad">I have to remember to delete it</td>
+</tr>
+</tbody>
+</table></div>
+<p>I only need this model now and then for testing, so renting won.</p>
+<h2>Step 1: Rent the smallest GPU that fits</h2>
+<p>I chose one RTX 4090 with 24 GB of memory. The list price was $0.89 an hour, and the Runpod console showed $0.90. The extra cent is most likely the disk.</p>
+<figure><img loading="lazy" src="/images/10-runpod-price.png" width="2000" height="281" alt="Runpod console: one RTX 4090 Pod at $0.90 an hour, set to stop in 1 hour 41 minutes"></figure>
+
+<p>Two settings matter here:</p>
+<ul>
+<li><strong>Set an automatic stop.</strong> Mine was two hours, in case I forgot.</li>
+<li><strong>Open only SSH, with keys and no passwords.</strong> Don’t publish Ollama’s port. Ollama has no login of its own.</li>
+</ul>
+<h2>Step 2: Check the fingerprint again</h2>
+<p>I didn’t copy the scanned file across. I downloaded it again on the Pod, which took 36 seconds, and used it only because its fingerprint matched the file I had scanned.</p>
+<div class="pre"><pre tabindex="0"><code class="language-bash">echo &quot;SCANNED_SHA256  model.gguf&quot; | sha256sum -c
+</code></pre></div>
+<p>You want to see <code>model.gguf: OK</code>. If you see <code>FAILED</code>, stop and delete the file.</p>
+<p>Then load it into Ollama. Run these on the Pod:</p>
+<div class="pre"><pre tabindex="0"><code class="language-bash">echo &quot;FROM ./model.gguf&quot; &gt; Modelfile
+ollama create my-model:4bit -f Modelfile
+</code></pre></div>
+<p>It used about 19.5 GB of the GPU’s 24 GB.</p>
+<h2>Step 3: Build the tunnel</h2>
+<p>Ollama on the Pod listens only on <code>127.0.0.1</code>, so nothing outside the Pod can reach it directly. The tunnel is a small container on my server that sits on the same Docker network as Open WebUI.</p>
+<p>First, save the Pod’s identity so your server refuses an impostor. Print it on the Pod, using Runpod’s web terminal:</p>
+<div class="pre"><pre tabindex="0"><code class="language-bash">cut -d' ' -f1,2 /etc/ssh/ssh_host_ed25519_key.pub
+</code></pre></div>
+<p>On your server, put that text in a file, after the Pod’s address and SSH port:</p>
+<div class="pre"><pre tabindex="0"><code class="language-bash">echo &quot;[POD_IP]:POD_PORT ssh-ed25519 AAAA...&quot; &gt; ~/.ssh/pod_known_hosts
+</code></pre></div>
+<p>Then start the tunnel. Replace the parts in capitals:</p>
+<div class="pre"><pre tabindex="0"><code class="language-bash">sudo docker run -d --name my-tunnel \
+  --network OPEN_WEBUI_NETWORK --network-alias my-tunnel.internal \
+  -v ~/.ssh/pod_key:/key:ro \
+  -v ~/.ssh/pod_known_hosts:/known_hosts:ro \
+  alpine:3.22 sh -c 'apk add --no-cache openssh-client-default &amp;&amp; exec ssh -N -i /key \
+    -o UserKnownHostsFile=/known_hosts -o StrictHostKeyChecking=yes \
+    -o ExitOnForwardFailure=yes -o ServerAliveInterval=30 \
+    -L 0.0.0.0:11434:127.0.0.1:11434 -p POD_PORT root@POD_IP'
+</code></pre></div>
+<p>There is no <code>-p</code> option for Docker here, so no new port opens on the server. Only containers on that network can use the tunnel.</p>
+<figure><img loading="lazy" src="/images/10-tunnel-is-up.png" width="1788" height="232" alt="Terminal: the tunnel lists the Qwen4 model and prints that the tunnel is up, with the address covered"></figure>
+
+<h2>What broke: a 403 from Ollama</h2>
+<p>My first try connected, but Ollama refused every request with <strong>403</strong>, which means “not allowed”.</p>
+<p>The cause was the tunnel’s name. When Ollama listens only on <code>127.0.0.1</code>, it <a href="https://github.com/ollama/ollama/blob/main/server/routes.go">checks the name each request was sent to</a> and refuses ones it doesn’t recognize. Names ending in <code>.internal</code>, <code>.local</code> or <code>.localhost</code> are accepted. Adding <code>.internal</code> to the tunnel’s name fixed it.</p>
+<p>That is why the command above says <code>my-tunnel.internal</code>.</p>
+<h2>Step 4: Connect Open WebUI</h2>
+<p>In the admin settings, open <strong>Connections</strong>, click <strong>+</strong>, choose <strong>Ollama</strong>, and enter:</p>
+<div class="pre"><pre tabindex="0"><code class="language-text">http://my-tunnel.internal:11434
+</code></pre></div>
+<figure><img loading="lazy" src="/images/10-open-webui-connection.png" width="1938" height="392" alt="Open WebUI connections page with the new Ollama address added, internal names covered"></figure>
+
+<p>It worked. The first answer took about 87 seconds, and 45 of those were the model loading. After that it wrote about 150 tokens a second, which is faster than I can read.</p>
+<h2>The surprise: it reached for tools</h2>
+<p>I asked a simple question: “What model are you?” Before answering, it tried to use a tool.</p>
+<figure><img loading="lazy" src="/images/10-first-chat.png" width="1882" height="882" alt="Open WebUI chat: two failed tool calls above the answer, which lists access to notes, calendar, automations and memory tools"></figure>
+
+<p>I hadn’t given it any tools. Open WebUI did. Its <a href="https://docs.openwebui.com/features/tools/built-in-tools/">built-in tools</a> are nearly all on by default, and some can change or delete things, such as calendar events and automations.</p>
+<p>This model’s publisher isn’t a verified organization, and its refusals were removed. It shouldn’t start with tools. To turn them off:</p>
+<ol>
+<li>Open the admin <strong>Settings &gt; Models</strong> and pick the model.</li>
+<li>Switch off every item under <strong>Builtin Tools</strong>, or switch off <strong>Builtin Tools</strong> itself under <strong>Features</strong> (some versions say <strong>Capabilities</strong>).</li>
+<li>Save, then start a <strong>new chat</strong>.</li>
+</ol>
+<figure><img loading="lazy" src="/images/10-builtin-tools-off.png" width="2000" height="963" alt="Open WebUI model settings with Builtin Tools set to None and every visible switch off"></figure>
+
+<p>Then I asked what tools it could use. It made no tool calls this time, and said it had none.</p>
+<figure><img loading="lazy" src="/images/10-chat-no-tools.png" width="1874" height="984" alt="Open WebUI chat: the model says it has no tools enabled, then lists tools it might have elsewhere, including Claude Code"></figure>
+
+<p>Notice that it mentions the Claude app and Claude Code. It isn’t Claude, and it isn’t connected to Claude. Models often get facts about themselves wrong, so trust your settings page and not the model’s answer.</p>
+<h2>Step 5: Shut it down</h2>
+<ol>
+<li>Stop the tunnel: <code>sudo docker rm -f my-tunnel</code></li>
+<li><strong>Delete</strong> the Pod, don’t just stop it. A stopped Pod’s volume disk <a href="https://docs.runpod.io/pods/pricing">still costs money</a>, at twice the running rate.</li>
+<li>Check the console to make sure nothing is left.</li>
+</ol>
+<p><strong>The whole session cost me about 30 to 35 cents</strong>, for about 22 minutes of GPU time.</p>
+<h2>What this setup doesn’t cover</h2>
+<ul>
+<li><strong>The Pod had internet access.</strong> I had planned to keep the first run offline, and I didn’t do that here.</li>
+<li><strong>It’s someone else’s computer.</strong> I don’t send it client data, passwords or anything private.</li>
+</ul>
+<h2>What to remember</h2>
+<ul>
+<li>Rent for occasional use, and set an automatic stop.</li>
+<li>A second download is fine if the fingerprint matches the file you scanned.</li>
+<li>Check which tools your chat app hands to a new model. The default may be “almost all of them”.</li>
+</ul></div><nav class="more" aria-label="More posts"><a href="/blog/check-hugging-face-model/"><span class="tag">Previous</span>How I check a Hugging Face model before I run it</a><i></i></nav></main><footer class="small"><span class="ps" aria-hidden="true">$ </span>Opinions are mine, not my employer's.</footer><script src="/copy.js"></script><script src="/motion.js"></script></body></html>

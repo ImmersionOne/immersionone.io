@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0f0f0f">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'; font-src 'self'; script-src 'self'; base-uri 'none'; form-action 'none'"><meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Mapping my AI security lab on one page</title><meta name="description" content="How to draw your own lab map, and what to remove before you publish it."><link rel="canonical" href="https://immersionone.io/blog/ai-security-lab-map/">
+<meta property="og:site_name" content="ImmersionOne"><meta property="og:title" content="Mapping my AI security lab on one page"><meta property="og:description" content="How to draw your own lab map, and what to remove before you publish it."><meta property="og:type" content="article">
+<meta property="og:url" content="https://immersionone.io/blog/ai-security-lab-map/"><meta property="og:image" content="https://immersionone.io/images/08-diagram-lab-map.png"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.svg"><link rel="alternate" type="application/rss+xml" title="ImmersionOne" href="/feed.xml"><link rel="stylesheet" href="/style.css"><script src="/first.js"></script></head>
+<body><svg class="rays" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path d="M720 230L720 -1570M720 230L720 2330M720 230L-1440 1484M720 230L2880 1490M720 230L1926 -460"/></svg><header class="top"><a class="me" href="/">ImmersionOne</a><nav class="links" aria-label="Main"><a href="/blog/">Read the blog</a><a href="/whoami/">Who am I</a><a href="/resume/">Resume</a><a href="/sayhi/">Say hi</a></nav></header><main class="post" data-v="ai-security-lab-map"><a class="back" href="/blog/">[ Back to all posts ]</a><h1>Mapping my AI security lab on one page</h1><p class="date">December 2026. Part 6 of the AI security lab series.</p><div class="prose"><p>After a few days of building, I couldn’t hold the whole lab in my head. So I had it drawn as a map, with one rule: every line on it is either confirmed or marked as unconfirmed.</p>
+<figure><img loading="lazy" class="dia" src="/images/08-diagram-lab-map.png" width="2600" height="1440" alt="devices, Tailscale rules, the server&#x27;s apps, and the outside services they reach"></figure>
+
+<p>Solid lines are paths the lab is built around. Dashed lines are optional ones.</p>
+<h2>How to read it</h2>
+<ol>
+<li><strong>Left:</strong> my laptop and phone.</li>
+<li><strong>Middle:</strong> Tailscale’s rules, which allow one port at a time.</li>
+<li><strong>Right:</strong> the server, where each app listens only on the machine itself.</li>
+<li><strong>Far right:</strong> the outside services the apps may talk to.</li>
+</ol>
+<p>Follow one path at a time. For example, a chat message goes from the laptop, through the rules, to Serve on 443, to Open WebUI, to Ollama.</p>
+<h2>What the map made obvious</h2>
+<ul>
+<li><strong>The part to respect most is the runner.</strong> It holds the Docker socket, so it has root-level control of the server. It is red for that reason.</li>
+<li><strong>Databases and model servers have no way in from outside.</strong> On a map, that shows up as a box with no line from the left.</li>
+<li><strong>Outbound matters as much as inbound.</strong> I had spent most of my time on who could get in. The map made me ask where the agents could get out.</li>
+</ul>
+<h2>Make your own in four steps</h2>
+<p><strong>1. List what is listening, and where.</strong></p>
+<div class="pre"><pre tabindex="0"><code class="language-bash">sudo ss -tulpn
+</code></pre></div>
+<p><code>127.0.0.1</code> means this machine only. <code>0.0.0.0</code> or <code>[::]</code> means every network the server is on.</p>
+<p><strong>2. List your containers and networks.</strong></p>
+<div class="pre"><pre tabindex="0"><code class="language-bash">sudo docker ps --format 'table {{.Names}}\t{{.Ports}}\t{{.Networks}}'
+sudo docker network ls
+</code></pre></div>
+<p><strong>3. List what Tailscale shares.</strong></p>
+<div class="pre"><pre tabindex="0"><code class="language-bash">sudo tailscale serve status
+</code></pre></div>
+<p><strong>4. Draw it, and mark what you haven’t confirmed.</strong> Use a solid line for what you’ve checked and a dashed one for what you believe. Keep the details in a plain data file, so updating the map means editing a line instead of redrawing.</p>
+<h2>Keep two versions</h2>
+<p>My private map has real addresses, versions and open questions. The one in this post has none of that. Before you publish a diagram, remove:</p>
+<ul>
+<li>Public and private IP addresses</li>
+<li>Server and network names</li>
+<li>Account names and email addresses</li>
+<li>Any weakness you haven’t fixed yet</li>
+</ul>
+<p>A detailed network map is useful to you for exactly the same reasons it is useful to an attacker.</p>
+<h2>The series so far</h2>
+<ol>
+<li>Hardening the server</li>
+<li>A private front door with Tailscale</li>
+<li>Open WebUI and Ollama</li>
+<li>Installing ARTEX</li>
+<li>Choosing a model</li>
+<li>Limiting where agents connect (coming soon)</li>
+<li>One provider, two keys (coming soon)</li>
+<li>This map</li>
+</ol></div><nav class="more" aria-label="More posts"><a href="/blog/gpu-or-pay-per-token/"><span class="tag">Previous</span>Rent a GPU or pay per token? Choosing a model for my AI security lab</a><a href="/blog/check-hugging-face-model/"><span class="tag">Next</span>How I check a Hugging Face model before I run it</a></nav></main><footer class="small"><span class="ps" aria-hidden="true">$ </span>Opinions are mine, not my employer's.</footer><script src="/copy.js"></script><script src="/motion.js"></script></body></html>
