@@ -73,5 +73,9 @@ body{min-height:100svh;display:flex;flex-direction:column}.small{margin-top:auto
 .page>h1.term{font-family:Plex Light,var(--mono);font-weight:300;letter-spacing:-.05em}
 /* the lock sits in the middle of the page */
 @media(min-width:601px){.page[data-v=resume]{width:400px;max-width:none;padding-inline:0;margin-inline:auto}}
+/* photo on Who am I: the file itself is already black and white */
+.me-pic{float:right;width:168px;height:168px;margin:-14px 0 24px 32px;border-radius:50%;object-fit:cover}
+.page[data-v=whoami] .facts{clear:both}
+@media(max-width:600px){.me-pic{width:104px;height:104px;margin:-28px 0 14px 12px}.page[data-v=whoami] .lead{clear:both}}@media(max-width:350px){.me-pic{width:84px;height:84px;margin-top:-18px}}
 /* first moment of a page, see first.js */
 html{overflow-x:clip}.wait main,.wait .top,.wait .small{visibility:hidden}
