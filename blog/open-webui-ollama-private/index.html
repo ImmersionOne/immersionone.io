@@ -4,14 +4,14 @@
 <title>A private ChatGPT-style page with Open WebUI and Ollama</title><meta name="description" content="A chat page only your devices can open, with the model server hidden behind it."><link rel="canonical" href="https://immersionone.io/blog/open-webui-ollama-private/">
 <meta property="og:site_name" content="ImmersionOne"><meta property="og:title" content="A private ChatGPT-style page with Open WebUI and Ollama"><meta property="og:description" content="A chat page only your devices can open, with the model server hidden behind it."><meta property="og:type" content="article">
 <meta property="og:url" content="https://immersionone.io/blog/open-webui-ollama-private/"><meta property="og:image" content="https://immersionone.io/images/03-diagram-open-webui.png"><meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="/favicon.svg"><link rel="alternate" type="application/rss+xml" title="ImmersionOne" href="/feed.xml"><link rel="stylesheet" href="/style.css?519deddc"><script src="/first.js?6b44fc11"></script></head>
+<link rel="icon" href="/favicon.svg"><link rel="alternate" type="application/rss+xml" title="ImmersionOne" href="/feed.xml"><link rel="stylesheet" href="/style.css?e445913b"><script src="/first.js?6b44fc11"></script></head>
 <body><svg class="rays" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path d="M720 230L720 -1570M720 230L720 2330M720 230L-1440 1484M720 230L2880 1490M720 230L1926 -460"/></svg><header class="top"><a class="me" href="/">ImmersionOne</a><nav class="links" aria-label="Main"><a href="/blog/">Read the blog</a><a href="/whoami/">Who am I</a><a href="/resume/">Resume</a><a href="/sayhi/">Say hi</a></nav></header><main class="post" data-v="open-webui-ollama-private"><a class="back" href="/blog/">[ Back to all posts ]</a><h1>A private ChatGPT-style page with Open WebUI and Ollama</h1><p class="date">December 2026. Part 3 of the AI security lab series.</p><div class="prose"><p>Open WebUI gives you a chat page. Ollama runs AI models behind it. I set both up so that only the chat page is reachable, only from my own devices, and the model server is never exposed at all.</p>
 <p><strong>Two terms first</strong></p>
 <ul>
 <li><strong>Open WebUI:</strong> the website you type into.</li>
 <li><strong>Ollama:</strong> the engine that loads a model and answers. It has no login of its own by default, which is why it stays hidden.</li>
 </ul>
-<figure><img loading="lazy" class="dia" src="/images/03-diagram-open-webui.png" width="2400" height="880" alt="laptop to Tailscale to Open WebUI to Ollama, with no host port on Ollama"></figure>
+<figure class="wide"><a class="zoom" href="/images/03-diagram-open-webui.png"><img loading="lazy" class="dia" src="/images/03-diagram-open-webui.png" width="2400" height="880" alt="laptop to Tailscale to Open WebUI to Ollama, with no host port on Ollama"></a></figure>
 
 <h2>Step 1: Create the folder and a secret key</h2>
 <div class="pre"><pre tabindex="0"><code class="language-bash">mkdir -p ~/lab/llm &amp;&amp; cd ~/lab/llm
@@ -103,7 +103,7 @@ sudo docker compose exec ollama ollama list
 <p>That limit is what sent me looking at hosted models, which is its own post.</p>
 <h2>Updating later</h2>
 <p>This release is a good example of why updates matter. The notes say it contains security fixes and to update as soon as possible:</p>
-<figure><img loading="lazy" src="/images/03-open-webui-release.png" width="1600" height="837" alt="Open WebUI v0.14.3 release notes with a security advisory"></figure>
+<figure class="wide"><a class="zoom" href="/images/03-open-webui-release.png"><img loading="lazy" src="/images/03-open-webui-release.png" width="1600" height="837" alt="Open WebUI v0.14.3 release notes with a security advisory"></a></figure>
 
 <p>If you have chats worth keeping, back up the data volume first, because an update can convert the database in a way the old version can’t read. Then change the version in <code>compose.yaml</code> and run:</p>
 <div class="pre"><pre tabindex="0"><code class="language-bash">sudo docker compose pull open-webui
@@ -114,4 +114,4 @@ sudo docker compose up -d open-webui
 <li>Publish the chat page, never the model server.</li>
 <li>Bind to <code>127.0.0.1</code> and let Tailscale handle access.</li>
 <li>Check your memory before you fall for a model.</li>
-</ul></div><nav class="more" aria-label="More posts"><a href="/blog/private-lab-access-tailscale/"><span class="tag">Previous</span>A private front door for my AI lab with Tailscale</a><a href="/blog/install-artex-privately/"><span class="tag">Next</span>Installing ARTEX privately, and the two errors that stopped me</a></nav></main><footer class="small"><span class="ps" aria-hidden="true">$ </span>Opinions are mine, not my employer's.<br><span class="ps" aria-hidden="true">$ </span>Hack responsibly. Only test systems you own or have permission to test.</footer><script src="/copy.js?c67ea786"></script><script src="/motion.js?d80462ab"></script></body></html>
+</ul></div><nav class="more" aria-label="More posts"><a href="/blog/private-lab-access-tailscale/"><span class="tag">Previous</span>A private front door for my AI lab with Tailscale</a><a href="/blog/install-artex-privately/"><span class="tag">Next</span>Installing ARTEX privately, and the two errors that stopped me</a></nav></main><footer class="small"><span class="ps" aria-hidden="true">$ </span>Opinions are mine, not my employer's.<br><span class="ps" aria-hidden="true">$ </span>Hack responsibly. Only test systems you own or have permission to test.</footer><script src="/copy.js?c67ea786"></script><script src="/motion.js?bde747e1"></script></body></html>

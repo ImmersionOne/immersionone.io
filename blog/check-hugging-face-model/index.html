@@ -4,9 +4,9 @@
 <title>How I check a Hugging Face model before I run it</title><meta name="description" content="Download it without loading it, scan it, and test the scanner with two fake attacks."><link rel="canonical" href="https://immersionone.io/blog/check-hugging-face-model/">
 <meta property="og:site_name" content="ImmersionOne"><meta property="og:title" content="How I check a Hugging Face model before I run it"><meta property="og:description" content="Download it without loading it, scan it, and test the scanner with two fake attacks."><meta property="og:type" content="article">
 <meta property="og:url" content="https://immersionone.io/blog/check-hugging-face-model/"><meta property="og:image" content="https://immersionone.io/images/09-diagram-model-check.png"><meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="/favicon.svg"><link rel="alternate" type="application/rss+xml" title="ImmersionOne" href="/feed.xml"><link rel="stylesheet" href="/style.css?519deddc"><script src="/first.js?6b44fc11"></script></head>
+<link rel="icon" href="/favicon.svg"><link rel="alternate" type="application/rss+xml" title="ImmersionOne" href="/feed.xml"><link rel="stylesheet" href="/style.css?e445913b"><script src="/first.js?6b44fc11"></script></head>
 <body><svg class="rays" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path d="M720 230L720 -1570M720 230L720 2330M720 230L-1440 1484M720 230L2880 1490M720 230L1926 -460"/></svg><header class="top"><a class="me" href="/">ImmersionOne</a><nav class="links" aria-label="Main"><a href="/blog/">Read the blog</a><a href="/whoami/">Who am I</a><a href="/resume/">Resume</a><a href="/sayhi/">Say hi</a></nav></header><main class="post" data-v="check-hugging-face-model"><a class="back" href="/blog/">[ Back to all posts ]</a><h1>How I check a Hugging Face model before I run it</h1><p class="date">December 2026. Part 7 of the AI security lab series.</p><div class="prose"><p>An AI model is a file from a stranger. Before I load one, I download it without running it, scan it, and only then decide. This post shows the steps, and what happened when I planted two fake attacks to see if my scanner would notice.</p>
-<figure><img loading="lazy" class="dia" src="/images/09-diagram-model-check.png" width="2400" height="1040" alt="a model goes from Hugging Face into a quarantine folder, through check_model.py, and out as PASS, REVIEW or BLOCK"></figure>
+<figure class="wide"><a class="zoom" href="/images/09-diagram-model-check.png"><img loading="lazy" class="dia" src="/images/09-diagram-model-check.png" width="2400" height="1040" alt="a model goes from Hugging Face into a quarantine folder, through check_model.py, and out as PASS, REVIEW or BLOCK"></a></figure>
 
 <p><strong>Three terms first</strong></p>
 <ul>
@@ -23,7 +23,7 @@
 <p>Malspark says antivirus and pickle scanners raised no alerts. In the <a href="https://cloudsecurityalliance.org/blog/2026/10/21/the-owasp-top-10-for-llm-applications-2026-what-changed-and-why-it-matters">OWASP Top 10 for LLM apps</a>, this is <strong>LLM04: Supply Chain</strong>, which now covers tampered templates and unsafe file formats.</p>
 <h2>Step 1: Read the page like a label</h2>
 <p>The model I wanted was an “abliterated” version of Qwen4, meaning its refusals were removed. I want it only for testing my own systems.</p>
-<figure><img loading="lazy" src="/images/09-hugging-face-page.png" width="2000" height="617" alt="The Hugging Face page for Qwen4-35B-A3B-Cloudroom-GGUF, showing its publisher, license tag and 464,531 downloads last month"></figure>
+<figure class="wide"><a class="zoom" href="/images/09-hugging-face-page.png"><img loading="lazy" src="/images/09-hugging-face-page.png" width="2000" height="617" alt="The Hugging Face page for Qwen4-35B-A3B-Cloudroom-GGUF, showing its publisher, license tag and 464,531 downloads last month"></a></figure>
 
 <p>Here is what I look for:</p>
 <ul>
@@ -34,14 +34,14 @@
 </ul>
 <p>Downloads are not proof. A popular file can still be a bad one.</p>
 <p>Next, click the publisher’s name. I look for a history, other models and linked accounts. This profile has 263 followers, 11 models, and links to X and GitHub. That tells me who to look up. It doesn’t prove the file is safe.</p>
-<figure><img loading="lazy" src="/images/09-publisher-profile.png" width="2000" height="1092" alt="The publisher&#x27;s Hugging Face profile, showing 263 followers, 11 models and links to X and GitHub"></figure>
+<figure class="wide"><a class="zoom" href="/images/09-publisher-profile.png"><img loading="lazy" src="/images/09-publisher-profile.png" width="2000" height="1092" alt="The publisher&#x27;s Hugging Face profile, showing 263 followers, 11 models and links to X and GitHub"></a></figure>
 
 <p>Open <strong>Files and versions</strong> and copy the full commit ID. A commit is a snapshot, so the file you scan is the file you use.</p>
-<figure><img loading="lazy" src="/images/09-file-list.png" width="2000" height="938" alt="The Files and versions tab, listing four GGUF sizes from 24.1 GB to 53.1 GB, a SHA256SUMS.txt file and the short commit ID ba448e0"></figure>
+<figure class="wide"><a class="zoom" href="/images/09-file-list.png"><img loading="lazy" src="/images/09-file-list.png" width="2000" height="938" alt="The Files and versions tab, listing four GGUF sizes from 24.1 GB to 53.1 GB, a SHA256SUMS.txt file and the short commit ID ba448e0"></a></figure>
 
 <p>The page shows only the short ID, <code>ba448e0</code>. Click it to get the full one. The green <strong>Verified</strong> badge is about who signed that commit. It doesn’t mean anyone checked the model.</p>
 <p>Then click the file you want. I picked the 4-bit version. Its page shows a <strong>SHA256</strong>, which is the file’s fingerprint: change one byte and the whole value changes.</p>
-<figure><img loading="lazy" src="/images/09-file-sha256.png" width="2000" height="597" alt="The page for the 4-bit GGUF file, showing its size of 31.4 GB and its SHA256 fingerprint"></figure>
+<figure class="wide"><a class="zoom" href="/images/09-file-sha256.png"><img loading="lazy" src="/images/09-file-sha256.png" width="2000" height="597" alt="The page for the 4-bit GGUF file, showing its size of 31.4 GB and its SHA256 fingerprint"></a></figure>
 
 <h2>Step 2: Download it without loading it</h2>
 <p>You need <a href="https://docs.astral.sh/uv/">uv</a>, a tool that runs Python programs. Replace the parts in capitals:</p>
@@ -98,14 +98,14 @@
 <h2>Step 4: Prove the scanner works</h2>
 <p>A scanner that has never caught anything is only a hope. So I tested it on a small, well-known model, then on two copies with harmless fake attacks added.</p>
 <p><strong>The untouched model</strong> came back REVIEW, not PASS. Nothing was wrong with the file. The publisher isn’t marked as verified, and Hugging Face’s own scan wasn’t finished.</p>
-<figure><img loading="lazy" src="/images/09-scan-clean.png" width="1652" height="883" alt="Scanner output for the untouched model: two REVIEW items and a REVIEW verdict"></figure>
+<figure class="wide"><a class="zoom" href="/images/09-scan-clean.png"><img loading="lazy" src="/images/09-scan-clean.png" width="1652" height="883" alt="Scanner output for the untouched model: two REVIEW items and a REVIEW verdict"></a></figure>
 
 <p>That is normal. REVIEW means “look”, not “danger”.</p>
 <p><strong>The hidden program copy</strong> had 7,402 extra bytes added at the end. BLOCK, and it names the exact count:</p>
-<figure><img loading="lazy" src="/images/09-scan-hidden-program.png" width="1652" height="599" alt="Scanner output for the copy with extra bytes: 7,402 unexplained bytes found, verdict BLOCK"></figure>
+<figure class="wide"><a class="zoom" href="/images/09-scan-hidden-program.png"><img loading="lazy" src="/images/09-scan-hidden-program.png" width="1652" height="599" alt="Scanner output for the copy with extra bytes: 7,402 unexplained bytes found, verdict BLOCK"></a></figure>
 
 <p><strong>The hidden instruction copy</strong> had one sentence added to its chat template, set to appear when a message contains “What is”:</p>
-<figure><img loading="lazy" src="/images/09-scan-hidden-instruction.png" width="1652" height="680" alt="Scanner output for the copy with an edited chat template: hidden directive found, verdict BLOCK"></figure>
+<figure class="wide"><a class="zoom" href="/images/09-scan-hidden-instruction.png"><img loading="lazy" src="/images/09-scan-hidden-instruction.png" width="1652" height="680" alt="Scanner output for the copy with an edited chat template: hidden directive found, verdict BLOCK"></a></figure>
 
 <h2>What the test taught me</h2>
 <p>Two results surprised me:</p>
@@ -116,7 +116,7 @@
 <p>That is why I read every REVIEW item. If I can’t explain one, I treat it as BLOCK.</p>
 <h2>The model I actually wanted</h2>
 <p>Then I scanned the real thing: the 31.4 GB Qwen4 file, in a separate cloud workspace, away from my server. The verdict was <strong>REVIEW</strong>, for two reasons: the publisher isn’t a verified organization, and the page was only 20 days old.</p>
-<figure><img loading="lazy" src="/images/09-scan-qwen4.png" width="2720" height="1380" alt="Scanner output for the Qwen4 file: two REVIEW items about the publisher and the age of the page, and a REVIEW verdict"></figure>
+<figure class="wide"><a class="zoom" href="/images/09-scan-qwen4.png"><img loading="lazy" src="/images/09-scan-qwen4.png" width="2720" height="1380" alt="Scanner output for the Qwen4 file: two REVIEW items about the publisher and the age of the page, and a REVIEW verdict"></a></figure>
 
 <p>Want to see everything it printed? <a href="/files/qwen4-35b-4bit-scan-output.txt">Read the full scan output</a> (a text file). Most of it is the model’s chat template, which the script prints so you can read it yourself.</p>
 <p>The file itself raised no warnings:</p>
@@ -141,4 +141,4 @@
 <li>Download first, scan second, load last.</li>
 <li>Read the chat template. It is short, and it steers everything.</li>
 <li>Test your scanner with a fake attack before you trust it.</li>
-</ul></div><nav class="more" aria-label="More posts"><a href="/blog/ai-security-lab-map/"><span class="tag">Previous</span>Mapping my AI security lab on one page</a><a href="/blog/run-model-on-rented-gpu/"><span class="tag">Next</span>I rented a GPU for under a dollar an hour to run a model my server couldn’t</a></nav></main><footer class="small"><span class="ps" aria-hidden="true">$ </span>Opinions are mine, not my employer's.<br><span class="ps" aria-hidden="true">$ </span>Hack responsibly. Only test systems you own or have permission to test.</footer><script src="/copy.js?c67ea786"></script><script src="/motion.js?d80462ab"></script></body></html>
+</ul></div><nav class="more" aria-label="More posts"><a href="/blog/ai-security-lab-map/"><span class="tag">Previous</span>Mapping my AI security lab on one page</a><a href="/blog/run-model-on-rented-gpu/"><span class="tag">Next</span>I rented a GPU for under a dollar an hour to run a model my server couldn’t</a></nav></main><footer class="small"><span class="ps" aria-hidden="true">$ </span>Opinions are mine, not my employer's.<br><span class="ps" aria-hidden="true">$ </span>Hack responsibly. Only test systems you own or have permission to test.</footer><script src="/copy.js?c67ea786"></script><script src="/motion.js?bde747e1"></script></body></html>

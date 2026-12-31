@@ -4,11 +4,11 @@
 <title>Hardening a fresh Ubuntu server before it runs any AI</title><meta name="description" content="Updates, a firewall, Docker from the official source, and SSH that only accepts a key."><link rel="canonical" href="https://immersionone.io/blog/harden-ubuntu-server/">
 <meta property="og:site_name" content="ImmersionOne"><meta property="og:title" content="Hardening a fresh Ubuntu server before it runs any AI"><meta property="og:description" content="Updates, a firewall, Docker from the official source, and SSH that only accepts a key."><meta property="og:type" content="article">
 <meta property="og:url" content="https://immersionone.io/blog/harden-ubuntu-server/"><meta property="og:image" content="https://immersionone.io/images/01-diagram-hardening.png"><meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="/favicon.svg"><link rel="alternate" type="application/rss+xml" title="ImmersionOne" href="/feed.xml"><link rel="stylesheet" href="/style.css?519deddc"><script src="/first.js?6b44fc11"></script></head>
+<link rel="icon" href="/favicon.svg"><link rel="alternate" type="application/rss+xml" title="ImmersionOne" href="/feed.xml"><link rel="stylesheet" href="/style.css?e445913b"><script src="/first.js?6b44fc11"></script></head>
 <body><svg class="rays" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path d="M720 230L720 -1570M720 230L720 2330M720 230L-1440 1484M720 230L2880 1490M720 230L1926 -460"/></svg><header class="top"><a class="me" href="/">ImmersionOne</a><nav class="links" aria-label="Main"><a href="/blog/">Read the blog</a><a href="/whoami/">Who am I</a><a href="/resume/">Resume</a><a href="/sayhi/">Say hi</a></nav></header><main class="post" data-v="harden-ubuntu-server"><a class="back" href="/blog/">[ Back to all posts ]</a><h1>Hardening a fresh Ubuntu server before it runs any AI</h1><p class="date">December 2026. Part 1 of the AI security lab series.</p><div class="prose"><p>Before I installed a single AI tool on my new lab server, I closed every door except one. This post is the exact checklist: updates, a firewall, Docker from the official source, and SSH that only accepts a key.</p>
 <p>I worked through it with Claude Code in the terminal under one rule: show each command, explain it in one line, and wait for my OK. That made it slower, and it meant I understood every change.</p>
 <p><strong>What you need:</strong> a VPS running Ubuntu (mine is 26.04), a non-root user with sudo, and your SSH key already on that user. I call the user <code>labadmin</code> here.</p>
-<figure><img loading="lazy" class="dia" src="/images/01-diagram-hardening.png" width="2200" height="860" alt="the internet reaches the server only through the firewall and SSH"></figure>
+<figure class="wide"><a class="zoom" href="/images/01-diagram-hardening.png"><img loading="lazy" class="dia" src="/images/01-diagram-hardening.png" width="2200" height="860" alt="the internet reaches the server only through the firewall and SSH"></a></figure>
 
 <h2>Step 1: Update everything</h2>
 <div class="pre"><pre tabindex="0"><code class="language-bash">sudo apt update
@@ -71,7 +71,7 @@ sudo sshd -t &amp;&amp; sudo sshd -T | grep -Ei 'permitrootlogin|passwordauth|kb
 <div class="pre"><pre tabindex="0"><code class="language-bash">ssh root@SERVER_IP                      # should be refused
 ssh -t labadmin@SERVER_IP 'sudo whoami' # should print root
 </code></pre></div>
-<figure><img loading="lazy" src="/images/01-ssh-root-refused.png" width="1274" height="344" alt="Terminal: root login is refused, then labadmin logs in and sudo prints root"></figure>
+<figure class="wide"><a class="zoom" href="/images/01-ssh-root-refused.png"><img loading="lazy" src="/images/01-ssh-root-refused.png" width="1274" height="344" alt="Terminal: root login is refused, then labadmin logs in and sudo prints root"></a></figure>
 
 <p>That screenshot is the finish line: root is refused, my own user gets in, and sudo works. (Yes, I mistyped my password once.)</p>
 <h2>Checklist</h2>
@@ -81,4 +81,4 @@ ssh -t labadmin@SERVER_IP 'sudo whoami' # should print root
 <li>Docker installed from Docker’s repository, key fingerprint checked</li>
 <li>Containers bound to <code>127.0.0.1</code></li>
 <li>Root and password login off, tested from a second window</li>
-</ul></div><nav class="more" aria-label="More posts"><i></i><a href="/blog/private-lab-access-tailscale/"><span class="tag">Next</span>A private front door for my AI lab with Tailscale</a></nav></main><footer class="small"><span class="ps" aria-hidden="true">$ </span>Opinions are mine, not my employer's.<br><span class="ps" aria-hidden="true">$ </span>Hack responsibly. Only test systems you own or have permission to test.</footer><script src="/copy.js?c67ea786"></script><script src="/motion.js?d80462ab"></script></body></html>
+</ul></div><nav class="more" aria-label="More posts"><i></i><a href="/blog/private-lab-access-tailscale/"><span class="tag">Next</span>A private front door for my AI lab with Tailscale</a></nav></main><footer class="small"><span class="ps" aria-hidden="true">$ </span>Opinions are mine, not my employer's.<br><span class="ps" aria-hidden="true">$ </span>Hack responsibly. Only test systems you own or have permission to test.</footer><script src="/copy.js?c67ea786"></script><script src="/motion.js?bde747e1"></script></body></html>

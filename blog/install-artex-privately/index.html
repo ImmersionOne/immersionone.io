@@ -4,10 +4,10 @@
 <title>Installing ARTEX privately, and the two errors that stopped me</title><meta name="description" content="An AI penetration testing framework, checked for tampering and kept off the internet."><link rel="canonical" href="https://immersionone.io/blog/install-artex-privately/">
 <meta property="og:site_name" content="ImmersionOne"><meta property="og:title" content="Installing ARTEX privately, and the two errors that stopped me"><meta property="og:description" content="An AI penetration testing framework, checked for tampering and kept off the internet."><meta property="og:type" content="article">
 <meta property="og:url" content="https://immersionone.io/blog/install-artex-privately/"><meta property="og:image" content="https://immersionone.io/images/04-diagram-artex.png"><meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="/favicon.svg"><link rel="alternate" type="application/rss+xml" title="ImmersionOne" href="/feed.xml"><link rel="stylesheet" href="/style.css?519deddc"><script src="/first.js?6b44fc11"></script></head>
+<link rel="icon" href="/favicon.svg"><link rel="alternate" type="application/rss+xml" title="ImmersionOne" href="/feed.xml"><link rel="stylesheet" href="/style.css?e445913b"><script src="/first.js?6b44fc11"></script></head>
 <body><svg class="rays" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path d="M720 230L720 -1570M720 230L720 2330M720 230L-1440 1484M720 230L2880 1490M720 230L1926 -460"/></svg><header class="top"><a class="me" href="/">ImmersionOne</a><nav class="links" aria-label="Main"><a href="/blog/">Read the blog</a><a href="/whoami/">Who am I</a><a href="/resume/">Resume</a><a href="/sayhi/">Say hi</a></nav></header><main class="post" data-v="install-artex-privately"><a class="back" href="/blog/">[ Back to all posts ]</a><h1>Installing ARTEX privately, and the two errors that stopped me</h1><p class="date">December 2026. Part 4 of the AI security lab series.</p><div class="prose"><p>ARTEX is an open source framework that uses AI agents for penetration testing. I installed it on my lab server so that only my own devices can open it. Two errors got in the way, and both taught me something.</p>
 <p><strong>Only test systems you own or have written permission to test.</strong> Everything here is setup. No scans were run.</p>
-<figure><img loading="lazy" class="dia" src="/images/04-diagram-artex.png" width="2400" height="1120" alt="laptop to Tailscale to the ARTEX panel, with Postgres and a runner behind it"></figure>
+<figure class="wide"><a class="zoom" href="/images/04-diagram-artex.png"><img loading="lazy" class="dia" src="/images/04-diagram-artex.png" width="2400" height="1120" alt="laptop to Tailscale to the ARTEX panel, with Postgres and a runner behind it"></a></figure>
 
 <h2>Before you install: check which copy you have</h2>
 <p>Some prebuilt ARTEX images were backdoored. The <a href="https://labs.cloudsecurityalliance.org/research/csa-research-note-trojanized-offensive-ai-tooling-20261106-c/">Cloud Security Alliance</a> names <code>tomicdd/artex</code> and <code>congdonglinux/artex</code> on Docker Hub, and says the original project was withdrawn from GitHub. A <a href="https://github.com/darkfibr/artex-forensics">separate analysis</a> traces the backdoor to an added function called <code>verifyCaptcha</code>.</p>
@@ -18,7 +18,7 @@ grep -rn &quot;verifyCaptcha&quot; . || echo &quot;marker not found&quot;
 </code></pre></div>
 <h2>Error 1: “the Docker engine is not reachable”</h2>
 <p>I ran <code>./install.sh</code>, chose the Docker install, and got this:</p>
-<figure><img loading="lazy" src="/images/04-docker-permission-denied.png" width="1514" height="1036" alt="Terminal: the installer cannot reach Docker because permission is denied on docker.sock"></figure>
+<figure class="wide"><a class="zoom" href="/images/04-docker-permission-denied.png"><img loading="lazy" src="/images/04-docker-permission-denied.png" width="1514" height="1036" alt="Terminal: the installer cannot reach Docker because permission is denied on docker.sock"></a></figure>
 
 <p>Docker was running fine. My user wasn’t allowed to talk to it, because I had kept it out of the <code>docker</code> group when I hardened the server. The prompt shows a second mistake too: I had cloned ARTEX inside itself (<code>~/ARTEX/ARTEX</code>).</p>
 <p>The fix:</p>
@@ -32,7 +32,7 @@ rm -rf ~/ARTEX/ARTEX     # only the accidental second copy
 <div class="pre"><pre tabindex="0"><code class="language-bash">tmux new -s artex &quot;cd ~/ARTEX &amp;&amp; sg docker -c ./install.sh; exec bash&quot;
 </code></pre></div>
 <p><code>sg docker</code> applies the new group without logging out. To come back later, run <code>tmux attach -t artex</code>.</p>
-<figure><img loading="lazy" src="/images/04-artex-install-success.png" width="1254" height="644" alt="Terminal: all images built, containers healthy, ARTEX started on localhost 8787"></figure>
+<figure class="wide"><a class="zoom" href="/images/04-artex-install-success.png"><img loading="lazy" src="/images/04-artex-install-success.png" width="1254" height="644" alt="Terminal: all images built, containers healthy, ARTEX started on localhost 8787"></a></figure>
 
 <h2>Confirm it is private</h2>
 <div class="pre"><pre tabindex="0"><code class="language-bash">ss -ltn | grep -E '8787|8788'
@@ -43,7 +43,7 @@ rm -rf ~/ARTEX/ARTEX     # only the accidental second copy
 sudo tailscale serve status
 </code></pre></div>
 <h2>Error 2: every check passed, and my laptop still timed out</h2>
-<figure><img loading="lazy" src="/images/04-browser-timeout.png" width="1488" height="852" alt="Browser: this site can&#x27;t be reached, connection timed out"></figure>
+<figure class="wide"><a class="zoom" href="/images/04-browser-timeout.png"><img loading="lazy" src="/images/04-browser-timeout.png" width="1488" height="852" alt="Browser: this site can&#x27;t be reached, connection timed out"></a></figure>
 
 <p>On the server, the address answered in under a tenth of a second. On my laptop, nothing. The clues:</p>
 <ol>
@@ -64,10 +64,10 @@ sudo tailscale serve status
 <div class="pre"><pre tabindex="0"><code class="language-bash">cd ~/ARTEX &amp;&amp; sg docker -c 'docker compose logs artex' | grep &quot;Setup token&quot;
 </code></pre></div>
 <p>Paste it into the page, choose a new password of at least 12 characters, and keep both out of chats and screenshots.</p>
-<figure><img loading="lazy" src="/images/04-artex-first-login.png" width="1440" height="1140" alt="ARTEX first sign-in page asking for a setup token and a new password"></figure>
+<figure><a class="zoom" href="/images/04-artex-first-login.png"><img loading="lazy" src="/images/04-artex-first-login.png" width="1440" height="1140" alt="ARTEX first sign-in page asking for a setup token and a new password"></a></figure>
 
 <p>Read the note at the bottom of that page. ARTEX records web traffic from its tests by default, and that can include logins and session cookies.</p>
-<figure><img loading="lazy" src="/images/04-artex-empty-tasks.png" width="1600" height="862" alt="ARTEX task list, empty after a fresh install"></figure>
+<figure class="wide"><a class="zoom" href="/images/04-artex-empty-tasks.png"><img loading="lazy" src="/images/04-artex-empty-tasks.png" width="1600" height="862" alt="ARTEX task list, empty after a fresh install"></a></figure>
 
 <p>An empty task list is the right place to stop. Before the first task, decide where the agents are allowed to connect.</p>
 <h2>What to remember</h2>
@@ -75,4 +75,4 @@ sudo tailscale serve status
 <li>Build security tools from source, and check for known tampering.</li>
 <li>The <code>docker</code> group means root. Give it out knowingly.</li>
 <li>Test from the client, not only the server.</li>
-</ul></div><nav class="more" aria-label="More posts"><a href="/blog/open-webui-ollama-private/"><span class="tag">Previous</span>A private ChatGPT-style page with Open WebUI and Ollama</a><a href="/blog/gpu-or-pay-per-token/"><span class="tag">Next</span>Rent a GPU or pay per token? Choosing a model for my AI security lab</a></nav></main><footer class="small"><span class="ps" aria-hidden="true">$ </span>Opinions are mine, not my employer's.<br><span class="ps" aria-hidden="true">$ </span>Hack responsibly. Only test systems you own or have permission to test.</footer><script src="/copy.js?c67ea786"></script><script src="/motion.js?d80462ab"></script></body></html>
+</ul></div><nav class="more" aria-label="More posts"><a href="/blog/open-webui-ollama-private/"><span class="tag">Previous</span>A private ChatGPT-style page with Open WebUI and Ollama</a><a href="/blog/gpu-or-pay-per-token/"><span class="tag">Next</span>Rent a GPU or pay per token? Choosing a model for my AI security lab</a></nav></main><footer class="small"><span class="ps" aria-hidden="true">$ </span>Opinions are mine, not my employer's.<br><span class="ps" aria-hidden="true">$ </span>Hack responsibly. Only test systems you own or have permission to test.</footer><script src="/copy.js?c67ea786"></script><script src="/motion.js?bde747e1"></script></body></html>

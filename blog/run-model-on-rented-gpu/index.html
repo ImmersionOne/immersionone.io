@@ -4,9 +4,9 @@
 <title>I rented a GPU for under a dollar an hour to run a model my server couldn’t</title><meta name="description" content="A private path from Open WebUI to a rented GPU, the 403 that stopped me, and the tools I had to turn off."><link rel="canonical" href="https://immersionone.io/blog/run-model-on-rented-gpu/">
 <meta property="og:site_name" content="ImmersionOne"><meta property="og:title" content="I rented a GPU for under a dollar an hour to run a model my server couldn’t"><meta property="og:description" content="A private path from Open WebUI to a rented GPU, the 403 that stopped me, and the tools I had to turn off."><meta property="og:type" content="article">
 <meta property="og:url" content="https://immersionone.io/blog/run-model-on-rented-gpu/"><meta property="og:image" content="https://immersionone.io/images/10-diagram-rented-gpu.png"><meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="/favicon.svg"><link rel="alternate" type="application/rss+xml" title="ImmersionOne" href="/feed.xml"><link rel="stylesheet" href="/style.css?519deddc"><script src="/first.js?6b44fc11"></script></head>
+<link rel="icon" href="/favicon.svg"><link rel="alternate" type="application/rss+xml" title="ImmersionOne" href="/feed.xml"><link rel="stylesheet" href="/style.css?e445913b"><script src="/first.js?6b44fc11"></script></head>
 <body><svg class="rays" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path d="M720 230L720 -1570M720 230L720 2330M720 230L-1440 1484M720 230L2880 1490M720 230L1926 -460"/></svg><header class="top"><a class="me" href="/">ImmersionOne</a><nav class="links" aria-label="Main"><a href="/blog/">Read the blog</a><a href="/whoami/">Who am I</a><a href="/resume/">Resume</a><a href="/sayhi/">Say hi</a></nav></header><main class="post" data-v="run-model-on-rented-gpu"><a class="back" href="/blog/">[ Back to all posts ]</a><h1>I rented a GPU for under a dollar an hour to run a model my server couldn’t</h1><p class="date">December 2026. Part 8 of the AI security lab series.</p><div class="prose"><p>In <a href="/blog/check-hugging-face-model/">my last post</a> I scanned a Qwen4 model before running it. Then I hit a simpler problem: it didn’t fit on my server. This is how I ran it on a rented GPU and still chatted with it from my own private Open WebUI page. Claude helped me set it up.</p>
-<figure><img loading="lazy" class="dia" src="/images/10-diagram-rented-gpu.png" width="2600" height="880" alt="laptop to Open WebUI over Tailscale, then through an SSH tunnel to Ollama on a rented GPU Pod, where SSH is the only open port"></figure>
+<figure class="wide"><a class="zoom" href="/images/10-diagram-rented-gpu.png"><img loading="lazy" class="dia" src="/images/10-diagram-rented-gpu.png" width="2600" height="880" alt="laptop to Open WebUI over Tailscale, then through an SSH tunnel to Ollama on a rented GPU Pod, where SSH is the only open port"></a></figure>
 
 <p><strong>Three terms first</strong></p>
 <ul>
@@ -46,7 +46,7 @@
 <p>I only need this model now and then for testing, so renting won.</p>
 <h2>Step 1: Rent the smallest GPU that fits</h2>
 <p>I chose one RTX 4090 with 24 GB of memory. The list price was $0.89 an hour, and the Runpod console showed $0.90. The extra cent is most likely the disk.</p>
-<figure><img loading="lazy" src="/images/10-runpod-price.png" width="2000" height="281" alt="Runpod console: one RTX 4090 Pod at $0.90 an hour, set to stop in 1 hour 41 minutes"></figure>
+<figure class="wide"><a class="zoom" href="/images/10-runpod-price.png"><img loading="lazy" src="/images/10-runpod-price.png" width="2000" height="281" alt="Runpod console: one RTX 4090 Pod at $0.90 an hour, set to stop in 1 hour 41 minutes"></a></figure>
 
 <p>Two settings matter here:</p>
 <ul>
@@ -82,7 +82,7 @@ ollama create my-model:4bit -f Modelfile
     -L 0.0.0.0:11434:127.0.0.1:11434 -p POD_PORT root@POD_IP'
 </code></pre></div>
 <p>There is no <code>-p</code> option for Docker here, so no new port opens on the server. Only containers on that network can use the tunnel.</p>
-<figure><img loading="lazy" src="/images/10-tunnel-is-up.png" width="1788" height="232" alt="Terminal: the tunnel lists the Qwen4 model and prints that the tunnel is up, with the address covered"></figure>
+<figure class="wide"><a class="zoom" href="/images/10-tunnel-is-up.png"><img loading="lazy" src="/images/10-tunnel-is-up.png" width="1788" height="232" alt="Terminal: the tunnel lists the Qwen4 model and prints that the tunnel is up, with the address covered"></a></figure>
 
 <h2>What broke: a 403 from Ollama</h2>
 <p>My first try connected, but Ollama refused every request with <strong>403</strong>, which means “not allowed”.</p>
@@ -92,12 +92,12 @@ ollama create my-model:4bit -f Modelfile
 <p>In the admin settings, open <strong>Connections</strong>, click <strong>+</strong>, choose <strong>Ollama</strong>, and enter:</p>
 <div class="pre"><pre tabindex="0"><code class="language-text">http://my-tunnel.internal:11434
 </code></pre></div>
-<figure><img loading="lazy" src="/images/10-open-webui-connection.png" width="1938" height="392" alt="Open WebUI connections page with the new Ollama address added, internal names covered"></figure>
+<figure class="wide"><a class="zoom" href="/images/10-open-webui-connection.png"><img loading="lazy" src="/images/10-open-webui-connection.png" width="1938" height="392" alt="Open WebUI connections page with the new Ollama address added, internal names covered"></a></figure>
 
 <p>It worked. The first answer took about 87 seconds, and 45 of those were the model loading. After that it wrote about 150 tokens a second, which is faster than I can read.</p>
 <h2>The surprise: it reached for tools</h2>
 <p>I asked a simple question: “What model are you?” Before answering, it tried to use a tool.</p>
-<figure><img loading="lazy" src="/images/10-first-chat.png" width="1882" height="882" alt="Open WebUI chat: two failed tool calls above the answer, which lists access to notes, calendar, automations and memory tools"></figure>
+<figure class="wide"><a class="zoom" href="/images/10-first-chat.png"><img loading="lazy" src="/images/10-first-chat.png" width="1882" height="882" alt="Open WebUI chat: two failed tool calls above the answer, which lists access to notes, calendar, automations and memory tools"></a></figure>
 
 <p>I hadn’t given it any tools. Open WebUI did. Its <a href="https://docs.openwebui.com/features/tools/built-in-tools/">built-in tools</a> are nearly all on by default, and some can change or delete things, such as calendar events and automations.</p>
 <p>This model’s publisher isn’t a verified organization, and its refusals were removed. It shouldn’t start with tools. To turn them off:</p>
@@ -106,10 +106,10 @@ ollama create my-model:4bit -f Modelfile
 <li>Switch off every item under <strong>Builtin Tools</strong>, or switch off <strong>Builtin Tools</strong> itself under <strong>Features</strong> (some versions say <strong>Capabilities</strong>).</li>
 <li>Save, then start a <strong>new chat</strong>.</li>
 </ol>
-<figure><img loading="lazy" src="/images/10-builtin-tools-off.png" width="2000" height="963" alt="Open WebUI model settings with Builtin Tools set to None and every visible switch off"></figure>
+<figure class="wide"><a class="zoom" href="/images/10-builtin-tools-off.png"><img loading="lazy" src="/images/10-builtin-tools-off.png" width="2000" height="963" alt="Open WebUI model settings with Builtin Tools set to None and every visible switch off"></a></figure>
 
 <p>Then I asked what tools it could use. It made no tool calls this time, and said it had none.</p>
-<figure><img loading="lazy" src="/images/10-chat-no-tools.png" width="1874" height="984" alt="Open WebUI chat: the model says it has no tools enabled, then lists tools it might have elsewhere, including Claude Code"></figure>
+<figure class="wide"><a class="zoom" href="/images/10-chat-no-tools.png"><img loading="lazy" src="/images/10-chat-no-tools.png" width="1874" height="984" alt="Open WebUI chat: the model says it has no tools enabled, then lists tools it might have elsewhere, including Claude Code"></a></figure>
 
 <p>Notice that it mentions the Claude app and Claude Code. It isn’t Claude, and it isn’t connected to Claude. Models often get facts about themselves wrong, so trust your settings page and not the model’s answer.</p>
 <h2>Step 5: Shut it down</h2>
@@ -129,4 +129,4 @@ ollama create my-model:4bit -f Modelfile
 <li>Rent for occasional use, and set an automatic stop.</li>
 <li>A second download is fine if the fingerprint matches the file you scanned.</li>
 <li>Check which tools your chat app hands to a new model. The default may be “almost all of them”.</li>
-</ul></div><nav class="more" aria-label="More posts"><a href="/blog/check-hugging-face-model/"><span class="tag">Previous</span>How I check a Hugging Face model before I run it</a><i></i></nav></main><footer class="small"><span class="ps" aria-hidden="true">$ </span>Opinions are mine, not my employer's.<br><span class="ps" aria-hidden="true">$ </span>Hack responsibly. Only test systems you own or have permission to test.</footer><script src="/copy.js?c67ea786"></script><script src="/motion.js?d80462ab"></script></body></html>
+</ul></div><nav class="more" aria-label="More posts"><a href="/blog/check-hugging-face-model/"><span class="tag">Previous</span>How I check a Hugging Face model before I run it</a><i></i></nav></main><footer class="small"><span class="ps" aria-hidden="true">$ </span>Opinions are mine, not my employer's.<br><span class="ps" aria-hidden="true">$ </span>Hack responsibly. Only test systems you own or have permission to test.</footer><script src="/copy.js?c67ea786"></script><script src="/motion.js?bde747e1"></script></body></html>
